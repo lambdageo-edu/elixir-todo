@@ -48,6 +48,12 @@ defmodule ElixirTodoList.MixProject do
       {:phoenix_live_dashboard, "~> 0.8.3"},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
       {:tailwind, "~> 0.3", runtime: Mix.env() == :dev},
+
+      {:ecto, "~> 3.11"},
+      {:phoenix_ecto, "~> 4.4"},
+      {:ecto_sql, "~> 3.10"},
+      {:ecto_sqlite3, "~> 0.12"}, # SQLite é um DB baseado em arquivo, fácil
+
       {:heroicons,
        github: "tailwindlabs/heroicons",
        tag: "v2.2.0",
