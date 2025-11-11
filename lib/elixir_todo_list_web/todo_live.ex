@@ -115,7 +115,7 @@ defmodule ElixirTodoListWeb.TodoLive do
           label="Nova Tarefa"
           placeholder="O que precisa ser feito?"
           />
-        <.button phx-disable-with="Salvando...">Adicionar Tarefa</.button>
+        <.button variant="primary" phx-disable-with="Salvando...">Adicionar Tarefa</.button>
       </.form>
 
       <%# --- A LISTA DE TAREFAS --- %>
@@ -150,7 +150,7 @@ defmodule ElixirTodoListWeb.TodoLive do
               type="button"
               phx-click="delete"
               phx-value-id={task.id}
-              class="!p-1 !bg-red-500 hover:!bg-red-700"
+              class="!p-2 !bg-red-600 hover:!bg-red-700 text-white font-bold rounded-full"
             >
               &times; <%# Renderiza um "X" %>
             </.button>
