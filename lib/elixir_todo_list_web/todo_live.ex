@@ -78,6 +78,28 @@ defmodule ElixirTodoListWeb.TodoLive do
     {:noreply, socket}
   end
 
+  @impl true
+  def handle_event("toggle_complete", %{"id" => id, "task" => task_params}, socket) do
+    # 1. Busca a tarefa no banco de dados
+    task = Repo.get!(Task, id)
+
+    # 2. O "Aha!" do Checkbox:
+    #    - Se marcado, task_params é %{"completed" => "true"}
+    #    - Se desmarcado, task_params é %{}
+    #    Map.has_key? verifica se a chave "completed" existe.
+    completed_status = Map.has_key?(task_params, "completed")
+
+    # 3. Cria um changeset para a *atualização*
+    changeset = Task.changeset(task, %{completed: completed_status})
+
+    # 4. Atualiza o banco de dados
+    Repo.update(changeset)
+
+    # 5. Recarrega a lista de tarefas para atualizar a UI
+    socket = assign(socket, tasks: Repo.all(Task))
+    {:noreply, socket}
+  end
+
   # --- 4. O "DESENHISTA" (RENDERIZAÇÃO) ---
   @impl true
   def render(assigns) do
@@ -100,9 +122,29 @@ defmodule ElixirTodoListWeb.TodoLive do
       <div class="mt-8">
         <ul id="task-list">
           <li :for={task <- @tasks} class="flex justify-between items-center p-3 border-b">
-            <span class={if task.completed, do: "line-through text-gray-500", else: "text-gray-900"}>
-              <%= task.title %>
-            </span>
+
+
+          <% task_form = Task.changeset(task, %{}) |> to_form() %>
+
+            <.form
+              for={task_form}
+              phx-change="toggle_complete"
+              phx-value-id={task.id}
+              class="flex-grow"
+            >
+              <div class="flex items-center space-x-4">
+                <.input
+                  type="checkbox"
+                  field={task_form[:completed]}
+                  class="flex-shrink-0"
+                />
+
+                <%# 4. Usamos um <label> separado para controle total do estilo %>
+                <label class={if task.completed, do: "line-through text-gray-500", else: "text-gray-900"}>
+                  <%= task.title %>
+                </label>
+              </div>
+            </.form>
 
             <.button
               type="button"
