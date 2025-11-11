@@ -57,6 +57,27 @@ defmodule ElixirTodoListWeb.TodoLive do
     {:noreply, socket_atualizado}
   end
 
+  # ... (depois do handle_event "save_task")
+
+  # "Pega" o evento de clique no botão "X"
+  @impl true
+  def handle_event("delete", %{"id" => id}, socket) do
+    # 1. Busca a tarefa no banco de dados.
+    #    Usamos Repo.get! que trava se o ID não for encontrado
+    #    (o que é bom, pois ele não deveria ser clicável se não existir).
+    task = Repo.get!(Task, id)
+
+    # 2. Deleta a tarefa.
+    Repo.delete(task)
+
+    # 3. Recarrega a lista de tarefas do banco de dados
+    #    para atualizar a UI.
+    socket = assign(socket, tasks: Repo.all(Task))
+
+    # 4. Retorna o socket atualizado.
+    {:noreply, socket}
+  end
+
   # --- 4. O "DESENHISTA" (RENDERIZAÇÃO) ---
   @impl true
   def render(assigns) do
@@ -65,7 +86,7 @@ defmodule ElixirTodoListWeb.TodoLive do
       <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">Minha Lista de Tarefas (com DB!)</h1>
 
       <%# O formulário agora usa @form %>
-      <.form for={@form} id="task-form" phx-submit="save_task">
+      <.form for={@form} id="task-form" phx-submit="save_task" >
         <.input
           field={@form[:title]}
           type="text"
@@ -82,6 +103,15 @@ defmodule ElixirTodoListWeb.TodoLive do
             <span class={if task.completed, do: "line-through text-gray-500", else: "text-gray-900"}>
               <%= task.title %>
             </span>
+
+            <.button
+              type="button"
+              phx-click="delete"
+              phx-value-id={task.id}
+              class="!p-1 !bg-red-500 hover:!bg-red-700"
+            >
+              &times; <%# Renderiza um "X" %>
+            </.button>
           </li>
         </ul>
       </div>
